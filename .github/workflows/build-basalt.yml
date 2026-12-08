@@ -2,8 +2,6 @@ name: Build Basalt Docker Image
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * *'  # Daily 6am UTC
 
 env:
   REGISTRY: ghcr.io
