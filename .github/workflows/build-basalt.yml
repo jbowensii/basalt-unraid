@@ -2,6 +2,11 @@ name: Build Basalt Docker Image
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Upstream Basalt release tag to build, e.g. v0.11.0'
+        required: true
+        default: 'v0.11.0'
 
 env:
   REGISTRY: ghcr.io
@@ -15,14 +20,11 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout basalt source
+      - name: Checkout basalt source at the requested release tag
         uses: actions/checkout@v4
         with:
           repository: jesdga95/basalt
-
-      - name: Patch Dockerfile for FFmpeg video support (libavformat60)
-        run: |
-          sed -i 's/ca-certificates python3/ca-certificates python3 libavformat60/g' Dockerfile
+          ref: ${{ inputs.version }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -45,6 +47,7 @@ jobs:
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ inputs.version }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
